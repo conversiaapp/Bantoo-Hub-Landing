@@ -1,0 +1,633 @@
+/* ================================================
+   Auth pages — ported 1:1 from the backend blade views:
+     backend/public/css/auth-layout.css
+     backend/resources/views/auth/login.blade.php
+     backend/resources/views/auth/register.blade.php
+
+   Class names are kept identical to the backend so the two stay
+   comparable. The only structural change is that the page shell is a
+   `.auth-page` wrapper instead of `html/body` — this is a SPA, so the
+   blue background must not leak into the POS/dashboard routes.
+   ================================================ */
+
+.auth-page {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #009dff;
+  position: relative;
+  font-family: "Poppins", system-ui, sans-serif;
+  color-scheme: light;
+}
+
+/* Dot grid overlay */
+.auth-page::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.8) 1px,
+    transparent 1px
+  );
+  background-size: 40px 40px;
+  opacity: 0.08;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── Navbar ── */
+.auth-navbar {
+  position: relative;
+  z-index: 10;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1.25rem 2rem;
+}
+
+.auth-navbar-left,
+.auth-navbar-right {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.auth-navbar a {
+  color: rgba(255, 255, 255, 0.9);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.4rem 0.875rem;
+  border-radius: 0.5rem;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.auth-navbar a:hover {
+  background: rgba(255, 255, 255, 0.15);
+  color: white;
+}
+
+.auth-register-btn {
+  border: 1.5px solid rgba(255, 255, 255, 0.6);
+  border-radius: 9999px;
+  padding: 0.4rem 1.25rem;
+}
+
+.auth-register-btn:hover {
+  background: white;
+  color: #009dff;
+}
+
+/* ── Main content wrapper ── */
+.auth-container {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1rem 3rem;
+}
+
+/* Logo above card */
+.auth-brand {
+  margin-bottom: 1.75rem;
+  text-align: center;
+}
+
+.auth-brand img {
+  height: 2.25rem;
+  width: auto;
+}
+
+@keyframes fadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ================================================
+   LOGIN
+   ================================================ */
+
+.login-wrap {
+  display: flex;
+  gap: 1.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  width: 100%;
+}
+
+.login-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 64px rgba(0, 60, 120, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.6);
+  padding: 2.25rem 2rem;
+  width: 100%;
+  max-width: 420px;
+  animation: fadeUp 0.5s ease-out both;
+}
+
+.login-card-header {
+  text-align: center;
+  margin-bottom: 1.75rem;
+}
+
+.login-card-header h1 {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #0f172a;
+  margin-bottom: 0.25rem;
+}
+
+.login-card-header p {
+  font-size: 0.875rem;
+  color: #64748b;
+}
+
+/* ── Fields ── */
+.field {
+  margin-bottom: 1.1rem;
+}
+
+.field label {
+  display: block;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: #1e293b;
+  margin-bottom: 0.375rem;
+}
+
+.field input {
+  width: 100%;
+  padding: 0.7rem 1rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.75rem;
+  font-size: 0.9rem;
+  font-family: "Poppins", system-ui, sans-serif;
+  color: #0f172a;
+  background: #f8fafc;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+.field input:focus {
+  outline: none;
+  border-color: #009dff;
+  background: #ffffff;
+  box-shadow: 0 0 0 3.5px rgba(0, 157, 255, 0.14);
+}
+
+.field input::placeholder {
+  color: #cbd5e1;
+}
+
+.field .error-text {
+  font-size: 0.75rem;
+  color: #ef4444;
+  margin-top: 0.3rem;
+}
+
+/* label row (label + forgot) */
+.label-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.375rem;
+}
+
+.label-row label {
+  margin-bottom: 0;
+}
+
+.forgot-link {
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: #009dff;
+  text-decoration: none;
+}
+
+.forgot-link:hover {
+  color: #0077cc;
+  text-decoration: underline;
+}
+
+/* password wrapper */
+.pass-wrap {
+  position: relative;
+}
+
+.pass-wrap input {
+  padding-right: 3rem;
+}
+
+.pass-toggle {
+  position: absolute;
+  right: 0.75rem;
+  top: 50%;
+  transform: translateY(-50%);
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #94a3b8;
+  padding: 0.25rem;
+  display: flex;
+  align-items: center;
+  transition: color 0.2s;
+}
+
+.pass-toggle:hover {
+  color: #334155;
+}
+
+.pass-toggle svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+
+/* Remember me */
+.check-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.check-row input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  accent-color: #009dff;
+  cursor: pointer;
+}
+
+.check-row label {
+  font-size: 0.8125rem;
+  color: #475569;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+/* Submit */
+.btn-login {
+  width: 100%;
+  padding: 0.8125rem;
+  background: #009dff;
+  color: white;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-family: "Poppins", system-ui, sans-serif;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(0, 157, 255, 0.4);
+  letter-spacing: 0.01em;
+}
+
+.btn-login:hover:not(:disabled) {
+  background: #0088dd;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 157, 255, 0.5);
+}
+
+.btn-login:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-login:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Register link */
+.register-prompt {
+  text-align: center;
+  margin-top: 1.25rem;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.register-prompt a {
+  color: #009dff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.register-prompt a:hover {
+  color: #0077cc;
+  text-decoration: underline;
+}
+
+/* ================================================
+   REGISTER
+   ================================================ */
+
+.reg-wrap {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+  animation: fadeUp 0.5s ease-out both;
+}
+
+.reg-card {
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 1.5rem;
+  box-shadow: 0 24px 64px rgba(0, 60, 120, 0.18),
+    0 0 0 1px rgba(255, 255, 255, 0.5);
+  overflow: hidden;
+}
+
+/* Blue header stripe */
+.reg-header {
+  background: linear-gradient(135deg, #009dff 0%, #0066cc 100%);
+  padding: 1.75rem 2rem;
+  text-align: center;
+}
+
+.reg-header h1 {
+  color: white;
+  font-size: 1.375rem;
+  font-weight: 700;
+  margin-bottom: 0.2rem;
+}
+
+.reg-header p {
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 0.875rem;
+}
+
+/* Steps bar */
+.reg-steps {
+  display: flex;
+  align-items: center;
+  padding: 1.25rem 2rem;
+  background: #f8fafc;
+  border-bottom: 1px solid #e2e8f0;
+  gap: 0;
+}
+
+.reg-step {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.3rem;
+  position: relative;
+}
+
+.reg-step:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  top: 1rem;
+  left: 55%;
+  width: 90%;
+  height: 2px;
+  background: #e2e8f0;
+  z-index: 0;
+}
+
+.reg-step-num {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  background: #e2e8f0;
+  color: #94a3b8;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  z-index: 1;
+  transition: all 0.3s;
+}
+
+.reg-step.active .reg-step-num {
+  background: #009dff;
+  color: white;
+  box-shadow: 0 0 0 4px rgba(0, 157, 255, 0.18);
+}
+
+.reg-step-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94a3b8;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.reg-step.active .reg-step-label {
+  color: #009dff;
+}
+
+/* Body */
+.reg-body {
+  padding: 2rem;
+}
+
+/* Section blocks */
+.reg-section {
+  background: #f8fafc;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 1rem;
+  padding: 1.375rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.reg-section-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  margin-bottom: 1.125rem;
+}
+
+.reg-section-title svg {
+  width: 1rem;
+  height: 1rem;
+  color: #009dff;
+}
+
+/* Grids */
+.g1 {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.g2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.g3 {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 1rem;
+}
+
+.mt1 {
+  margin-top: 1rem;
+}
+
+/* Fields */
+.fld label {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #334155;
+  margin-bottom: 0.375rem;
+}
+
+.fld .form-control {
+  width: 100%;
+  padding: 0.65rem 0.9rem;
+  border: 1.5px solid #e2e8f0;
+  border-radius: 0.625rem;
+  font-size: 0.875rem;
+  font-family: "Poppins", system-ui, sans-serif;
+  color: #0f172a;
+  background: white;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.fld .form-control:focus {
+  outline: none;
+  border-color: #009dff;
+  box-shadow: 0 0 0 3px rgba(0, 157, 255, 0.13);
+}
+
+.fld .form-control::placeholder {
+  color: #cbd5e1;
+}
+
+.fld .error-text {
+  font-size: 0.75rem;
+  color: #ef4444;
+  margin-top: 0.3rem;
+}
+
+.reg-hint {
+  font-size: 0.75rem;
+  color: #64748b;
+  margin-top: 0.75rem;
+}
+
+/* Submit */
+.btn-register {
+  width: 100%;
+  padding: 0.875rem;
+  background: linear-gradient(135deg, #009dff 0%, #0066cc 100%);
+  color: white;
+  border: none;
+  border-radius: 0.75rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  font-family: "Poppins", system-ui, sans-serif;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  box-shadow: 0 4px 14px rgba(0, 157, 255, 0.4);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.btn-register:hover:not(:disabled) {
+  background: linear-gradient(135deg, #008ee8 0%, #0055bb 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(0, 157, 255, 0.5);
+}
+
+.btn-register:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn-register:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Login link */
+.login-prompt {
+  text-align: center;
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  color: #64748b;
+}
+
+.login-prompt a {
+  color: #009dff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.login-prompt a:hover {
+  color: #0077cc;
+  text-decoration: underline;
+}
+
+/* Spinner used by both submit buttons */
+.auth-spinner {
+  width: 1.05rem;
+  height: 1.05rem;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: auth-spin 0.7s linear infinite;
+}
+
+@keyframes auth-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (max-width: 640px) {
+  .auth-navbar {
+    padding: 1rem;
+  }
+
+  .login-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .reg-body {
+    padding: 1.25rem;
+  }
+
+  .reg-header {
+    padding: 1.25rem;
+  }
+
+  .reg-section {
+    padding: 1rem;
+  }
+
+  .g2,
+  .g3 {
+    grid-template-columns: 1fr;
+  }
+
+  .reg-steps {
+    padding: 1rem;
+  }
+}
+

@@ -1,0 +1,772 @@
+@import "tailwindcss";
+
+/* Copied from bantoo/bantoo-frontend/src/index.css so Bantoo Hub shares the
+   Bantoo design tokens (colours, radii, Poppins, .stat-card, .skeleton…).
+   Keep the two files in sync when the Bantoo theme changes. */
+
+@keyframes field-shake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}
+
+.field-shake {
+  animation: field-shake 0.3s ease-in-out;
+}
+
+/* ============================================================
+   Bantoo design system
+
+   Ported from the two apps that already carry the brand look:
+     laundry/src/app/globals.css   (:root token block, components)
+     Landing/src/app/globals.css   (@theme brand + navy scale)
+
+   Brand blue #009dff and deep blue #2952d7 are the same values the
+   backend auth screens use (see backend/THEME_COLORS_DOCUMENTATION.md).
+   ============================================================ */
+
+/* The 194 `dark:` utilities left over from the old dark UI would otherwise
+   fire off the OS colour-scheme media query and put light text back on these
+   light surfaces. Neither the laundry app nor Landing has a dark mode, so the
+   variant is bound to an explicit `.dark` class that nothing currently sets. */
+@custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
+
+@theme {
+  --color-brand: #009dff;
+  --color-brand-hover: #007acc;
+  --color-brand-deep: #2952d7;
+  --color-brand-light: #e6f5ff;
+}
+
+/* Override Tailwind's @property(inherits:false) so [data-theme] and
+   [data-mode="dark"] on <html> cascade down to all child elements. */
+@property --color-brand       { syntax: "<color>"; inherits: true; initial-value: #009dff; }
+@property --color-brand-hover { syntax: "<color>"; inherits: true; initial-value: #007acc; }
+@property --color-brand-deep  { syntax: "<color>"; inherits: true; initial-value: #2952d7; }
+@property --color-brand-light { syntax: "<color>"; inherits: true; initial-value: #e6f5ff; }
+@property --color-app         { syntax: "<color>"; inherits: true; initial-value: #f0f4fa; }
+@property --color-surface     { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
+@property --color-surface-2   { syntax: "<color>"; inherits: true; initial-value: #f8fafc; }
+@property --color-surface-3   { syntax: "<color>"; inherits: true; initial-value: #f1f5f9; }
+@property --color-line        { syntax: "<color>"; inherits: true; initial-value: #e4e9f2; }
+@property --color-line-strong { syntax: "<color>"; inherits: true; initial-value: #cbd5e1; }
+@property --color-ink         { syntax: "<color>"; inherits: true; initial-value: #0f172a; }
+@property --color-body        { syntax: "<color>"; inherits: true; initial-value: #64748b; }
+@property --color-faint       { syntax: "<color>"; inherits: true; initial-value: #94a3b8; }
+
+@theme {
+  /* Surfaces */
+  --color-app: #f0f4fa;
+  --color-surface: #ffffff;
+  --color-surface-2: #f8fafc;
+  --color-surface-3: #f1f5f9;
+
+  /* Lines */
+  --color-line: #e4e9f2;
+  --color-line-strong: #cbd5e1;
+
+  /* Text */
+  --color-ink: #0f172a;
+  --color-body: #64748b;
+  --color-faint: #94a3b8;
+
+  /* Dark accents (Landing navy scale) */
+  --color-navy: #051c24;
+  --color-navy-mid: #0a2535;
+  --color-navy-soft: #0f3347;
+
+  /* Status */
+  --color-success: #059669;
+  --color-warn: #d97706;
+  --color-danger: #dc2626;
+  --color-info: #0284c7;
+
+  /* Type + shape */
+  --font-sans: "Poppins", ui-sans-serif, system-ui, sans-serif;
+  --radius-card: 12px;
+  --radius-field: 8px;
+}
+
+:root {
+  color-scheme: light;
+
+  --gradient-brand: linear-gradient(135deg, #009dff, #2952d7);
+  --gradient-sky: linear-gradient(135deg, #009dff, #00c2ff);
+  --gradient-warm: linear-gradient(135deg, #f59e0b, #ef4444);
+
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.08);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.1);
+}
+
+/* Mobile card on the grey app background. Uses the theme's surface tokens
+   (white in light mode and every colour theme, dark surface in dark mode)
+   instead of pinning light-mode values, so cards follow the active theme. */
+@utility mobile-card-white {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+}
+
+/* Reuse the dashboard gutter for pages that normally supply desktop padding. */
+@media screen {
+  [data-dashboard-content][data-mobile-card-gutter]:has(> .dashboard-page-padding):not(:has([data-mobile-spreadsheet])) {
+    padding: calc(var(--spacing) * 2) calc(var(--spacing) * 3);
+  }
+
+  [data-dashboard-content][data-mobile-card-gutter] > .dashboard-page-padding {
+    padding-inline: 0;
+    padding-block-start: 0;
+  }
+
+  [data-dashboard-content][data-mobile-card-gutter] > .dashboard-page-padding > .dashboard-sticky-footer {
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
+
+/* Mobile list pages: the search row runs edge to edge, white, straight off
+   the navbar (no border between them); the grey app background shows
+   between the white cards. */
+[data-dashboard-content]:has([data-mobile-spreadsheet]) {
+  padding: 0;
+}
+
+[data-top-navbar]:has(+ [data-dashboard-content] [data-mobile-spreadsheet]) {
+  border-bottom-color: transparent;
+}
+
+[data-mobile-card-gutter] .mobile-fullscreen-gutter {
+  padding-inline: calc(var(--spacing) * 3);
+}
+
+/* ── Dark mode ────────────────────────────────────────────── */
+/* html[data-mode="dark"] has specificity (0,0,1,1) which beats
+   any single [data-theme] block (0,0,1,0), ensuring dark-mode
+   surface tokens always override theme color tokens.
+
+   Surfaces are neutral greys (no blue tint). Text is white / near
+   white so unselected items stay readable. The accent (buttons,
+   active menu, links) keeps the theme picked in Settings → Sistem
+   (default Bantoo blue): only --color-brand-light is re-derived,
+   as a dark tint of the brand, because the light pastel would
+   glare on a dark page. */
+html[data-mode="dark"] {
+  color-scheme: dark;
+  --color-app:         #111113;
+  --color-surface:     #1a1a1d;
+  --color-surface-2:   #222226;
+  --color-surface-3:   #2b2b30;
+  --color-line:        #2f2f35;
+  --color-line-strong: #45454d;
+  --color-ink:         #fafafa;
+  --color-body:        #e4e4e7;
+  --color-faint:       #a1a1aa;
+  --color-brand-light: color-mix(in srgb, var(--color-brand) 18%, #1a1a1d);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+}
+
+/* The "black" theme's near-black accent would vanish on a dark page. */
+html[data-mode="dark"][data-theme="black"] {
+  --color-brand: #52525b;
+  --color-brand-hover: #71717a;
+  --color-brand-deep: #3f3f46;
+  --gradient-brand: linear-gradient(135deg, #52525b, #3f3f46);
+}
+
+/* ── Theme color overrides ──────────────────────────────────
+   Each [data-theme] redefines brand tokens. The backend's
+   `theme_colors` map: primary(Blue), black, purple, green,
+   red, yellow, orange, sky, elder. "primary"/"ocean" is the
+   default @theme block above, so no override needed. */
+
+[data-theme="black"] {
+  --color-brand: #1e293b;
+  --color-brand-hover: #0f172a;
+  --color-brand-deep: #020617;
+  --color-brand-light: #f1f5f9;
+  --color-app: #f1f5f9;
+  --gradient-brand: linear-gradient(135deg, #334155, #0f172a);
+}
+
+[data-theme="purple"] {
+  --color-brand: #7c3aed;
+  --color-brand-hover: #6d28d9;
+  --color-brand-deep: #4c1d95;
+  --color-brand-light: #f5f3ff;
+  --color-app: #f5f3ff;
+  --gradient-brand: linear-gradient(135deg, #7c3aed, #4c1d95);
+}
+
+[data-theme="green"] {
+  --color-brand: #059669;
+  --color-brand-hover: #047857;
+  --color-brand-deep: #064e3b;
+  --color-brand-light: #ecfdf5;
+  --color-app: #ecfdf5;
+  --gradient-brand: linear-gradient(135deg, #059669, #064e3b);
+}
+
+[data-theme="red"] {
+  --color-brand: #dc2626;
+  --color-brand-hover: #b91c1c;
+  --color-brand-deep: #7f1d1d;
+  --color-brand-light: #fef2f2;
+  --color-app: #fef2f2;
+  --gradient-brand: linear-gradient(135deg, #dc2626, #7f1d1d);
+}
+
+[data-theme="yellow"] {
+  --color-brand: #d97706;
+  --color-brand-hover: #b45309;
+  --color-brand-deep: #78350f;
+  --color-brand-light: #fffbeb;
+  --color-app: #fffbeb;
+  --gradient-brand: linear-gradient(135deg, #d97706, #78350f);
+}
+
+[data-theme="orange"] {
+  --color-brand: #ea580c;
+  --color-brand-hover: #c2410c;
+  --color-brand-deep: #7c2d12;
+  --color-brand-light: #fff7ed;
+  --color-app: #fff7ed;
+  --gradient-brand: linear-gradient(135deg, #ea580c, #7c2d12);
+}
+
+[data-theme="sky"] {
+  --color-brand: #0ea5e9;
+  --color-brand-hover: #0284c7;
+  --color-brand-deep: #075985;
+  --color-brand-light: #f0f9ff;
+  --color-app: #f0f9ff;
+  --gradient-brand: linear-gradient(135deg, #0ea5e9, #075985);
+}
+
+[data-theme="elder"] {
+  --color-brand: #6366f1;
+  --color-brand-hover: #4f46e5;
+  --color-brand-deep: #3730a3;
+  --color-brand-light: #eef2ff;
+  --color-app: #eef2ff;
+  --gradient-brand: linear-gradient(135deg, #6366f1, #3730a3);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-app);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+::selection {
+  background: rgba(0, 157, 255, 0.18);
+  color: var(--color-ink);
+}
+
+/* Hide number input spinners (matches laundry) */
+input[type="number"]::-webkit-inner-spin-button,
+input[type="number"]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+input[type="number"] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-brand) 55%, transparent);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--color-brand) 80%, transparent);
+}
+
+/* ============================================================
+   Components — same names and metrics as the laundry app so the
+   two products stay visually interchangeable.
+   ============================================================ */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: var(--radius-field);
+  font-size: 14px;
+  font-weight: 500;
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  transition: all 0.25s ease;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--gradient-brand);
+  color: #fff;
+}
+
+.btn-primary:hover:not(:disabled) {
+  opacity: 0.9;
+}
+
+.btn-success {
+  background: var(--color-success);
+  color: #fff;
+}
+
+.btn-warning {
+  background: var(--color-warn);
+  color: #fff;
+}
+
+.btn-danger {
+  background: var(--color-danger);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: rgba(0, 60, 120, 0.03);
+  border: 1px solid var(--color-line);
+  color: var(--color-ink);
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--color-line-strong);
+  background: rgba(0, 0, 0, 0.05);
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+}
+
+.btn-lg {
+  padding: 14px 28px;
+  font-size: 16px;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  overflow: hidden;
+  min-width: 0;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.card-header h3 {
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-body {
+  padding: 24px;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+.page-header h2 {
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.page-header .subtitle {
+  color: var(--color-body);
+  font-size: 13px;
+  margin-top: 2px;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.stat-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-card);
+  padding: 24px;
+  transition: all 0.3s ease;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+}
+
+.stat-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+}
+
+.stat-card:nth-child(1)::before {
+  background: var(--gradient-brand);
+}
+
+.stat-card:nth-child(2)::before {
+  background: var(--gradient-sky);
+}
+
+.stat-card:nth-child(3)::before {
+  background: var(--color-warn);
+}
+
+.stat-card:nth-child(4)::before {
+  background: var(--color-danger);
+}
+
+.stat-card:hover {
+  border-color: var(--color-line-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+.stat-card .stat-value {
+  font-size: 28px;
+  font-weight: 800;
+  letter-spacing: -1px;
+}
+
+.stat-card .stat-label {
+  font-size: 13px;
+  color: var(--color-body);
+  margin-top: 4px;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group label {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--color-body);
+  margin-bottom: 6px;
+}
+
+.form-control {
+  width: 100%;
+  padding: 11px 14px;
+  background: var(--color-app);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-field);
+  color: var(--color-ink);
+  font-size: 14px;
+  font-family: inherit;
+  transition: all 0.25s ease;
+  outline: none;
+}
+
+.form-control:focus {
+  border-color: var(--color-brand);
+  box-shadow: 0 0 0 3px rgba(0, 157, 255, 0.1);
+  background: #fff;
+}
+
+.form-control::placeholder {
+  color: var(--color-faint);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+}
+
+.badge-brand {
+  background: var(--color-brand-light);
+  color: var(--color-brand-hover);
+}
+
+.badge-success {
+  background: #d1fae5;
+  color: #047857;
+}
+
+.badge-warn {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.badge-danger {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.empty-state {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--color-body);
+}
+
+button[data-network-pending="true"] {
+  position: relative;
+}
+
+button[data-network-pending="true"] > * {
+  visibility: hidden;
+}
+
+button[data-network-pending="true"] {
+  font-size: 0 !important;
+}
+
+button[data-network-pending="true"]::after {
+  content: attr(data-network-pending-label);
+  position: absolute;
+  inset-inline: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 12px;
+  line-height: 1.25;
+  text-align: center;
+  white-space: normal;
+}
+
+/* ============================================================
+   Loading / buffering
+   ============================================================ */
+
+@keyframes wiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-1.5deg); }
+  75% { transform: rotate(1.5deg); }
+}
+
+.animate-wiggle {
+  animation: wiggle 0.3s ease-in-out infinite;
+}
+
+@keyframes bantoo-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+/* Skeleton block with a sweeping highlight. The sweep is a child
+   pseudo-element so it clips to the block's own border radius. */
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background: #e6ecf5;
+  border-radius: var(--radius-field);
+}
+
+.skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.65) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  animation: bantoo-shimmer 1.4s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton::after {
+    animation: none;
+  }
+}
+
+/* hidden navigation description */
+.navigation-description-left-sidebar-hide{
+  display:hidden;
+}
+
+/* =====================================================
+   Dark mode fixes for hard-coded light colours
+   ============================================================ */
+
+html[data-mode="dark"] .form-control:focus {
+  background: var(--color-surface);
+}
+
+html[data-mode="dark"] .btn-ghost {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+html[data-mode="dark"] .btn-ghost:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.07);
+}
+
+html[data-mode="dark"] .skeleton {
+  background: var(--color-surface-2);
+}
+
+html[data-mode="dark"] .skeleton::after {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0,
+    rgba(255, 255, 255, 0.06) 60%,
+    rgba(255, 255, 255, 0) 100%
+  );
+}
+
+html[data-mode="dark"] .badge-success { background: rgba(16, 185, 129, 0.15); color: #6ee7b7; }
+html[data-mode="dark"] .badge-warn    { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+html[data-mode="dark"] .badge-danger  { background: rgba(239, 68, 68, 0.15);  color: #fca5a5; }
+html[data-mode="dark"] .badge-brand   { color: var(--color-ink); }
+
+/* Safety net: older screens use plain Tailwind light colours (bg-white,
+   bg-gray-100, text-gray-700, ...) with no dark: variant. Remap them to the
+   dark tokens, but only on elements that don't declare their own dark:
+   colour. Round white elements (toggle knobs, dots) keep their white. */
+html[data-mode="dark"] .bg-white:not([class*="dark:bg-"]):not(.rounded-full) { background-color: var(--color-surface); }
+html[data-mode="dark"] :is(.bg-gray-50, .bg-slate-50, .bg-zinc-50, .bg-neutral-50):not([class*="dark:bg-"]) { background-color: var(--color-surface-2); }
+html[data-mode="dark"] :is(.bg-gray-100, .bg-slate-100, .bg-zinc-100, .bg-neutral-100):not([class*="dark:bg-"]) { background-color: var(--color-surface-2); }
+html[data-mode="dark"] :is(.bg-gray-200, .bg-slate-200, .bg-zinc-200, .bg-neutral-200):not([class*="dark:bg-"]) { background-color: var(--color-surface-3); }
+html[data-mode="dark"] :is(.text-black, .text-gray-900, .text-gray-800, .text-gray-700, .text-slate-900, .text-slate-800, .text-slate-700):not([class*="dark:text-"]) { color: var(--color-ink); }
+html[data-mode="dark"] :is(.text-gray-600, .text-gray-500, .text-slate-600, .text-slate-500):not([class*="dark:text-"]) { color: var(--color-body); }
+html[data-mode="dark"] :is(.text-gray-400, .text-slate-400):not([class*="dark:text-"]) { color: var(--color-faint); }
+html[data-mode="dark"] :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-slate-100, .border-slate-200, .border-slate-300):not([class*="dark:border-"]) { border-color: var(--color-line); }
+html[data-mode="dark"] :is(.hover\:bg-gray-50, .hover\:bg-gray-100, .hover\:bg-slate-50, .hover\:bg-slate-100):not([class*="dark:hover:bg-"]):hover { background-color: var(--color-surface-2); }
+
+/* Charts (recharts): tooltips, hover cursor and grid lines are inline light
+   colours in several pages; CSS beats SVG attributes, !important beats the
+   tooltip's inline style. */
+html[data-mode="dark"] .recharts-default-tooltip {
+  background-color: var(--color-surface-2) !important;
+  border-color: var(--color-line-strong) !important;
+  color: var(--color-ink) !important;
+}
+html[data-mode="dark"] .recharts-tooltip-label { color: var(--color-ink) !important; }
+html[data-mode="dark"] .recharts-tooltip-cursor { fill: rgba(255, 255, 255, 0.06); }
+html[data-mode="dark"] .recharts-cartesian-grid line { stroke: var(--color-line); }
+html[data-mode="dark"] .recharts-legend-item-text { color: var(--color-body) !important; }
+/* ------------------------------------------------------------------
+ * App cursor: a slightly larger arrow (dark with a white outline, so it
+ * shows on light and dark backgrounds), a Bantoo-blue arrow over
+ * anything clickable, and a text cursor that is dark in light mode and white
+ * in dark mode; disabled and
+ * explicit Tailwind cursors (not-allowed, grab, resize, ...) still win.
+ * ------------------------------------------------------------------ */
+:root {
+  --cursor-default: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M5 3v19l5-4.5 3.5 7.5 3.5-1.5-3.4-7.5H20z' fill='%230f172a' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>") 5 3, default;
+  --cursor-pointer: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'><path d='M5 3v19l5-4.5 3.5 7.5 3.5-1.5-3.4-7.5H20z' fill='%23009dff' stroke='white' stroke-width='1.6' stroke-linejoin='round'/></svg>") 5 3, pointer;
+  /* Text cursor: dark on light screens, white on dark mode (outlined in the opposite colour). */
+  --cursor-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='26' viewBox='0 0 16 26'><path d='M4 3h3.2c.5 0 .8.4.8.8M12 3H8.8c-.5 0-.8.4-.8.8v18.4c0 .4-.3.8-.8.8H4M12 23H8.8c-.5 0-.8-.4-.8-.8' fill='none' stroke='white' stroke-width='4' stroke-linecap='round'/><path d='M4 3h3.2c.5 0 .8.4.8.8M12 3H8.8c-.5 0-.8.4-.8.8v18.4c0 .4-.3.8-.8.8H4M12 23H8.8c-.5 0-.8-.4-.8-.8' fill='none' stroke='%230f172a' stroke-width='1.8' stroke-linecap='round'/></svg>") 8 13, text;
+}
+
+html[data-mode="dark"] {
+  --cursor-text: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='16' height='26' viewBox='0 0 16 26'><path d='M4 3h3.2c.5 0 .8.4.8.8M12 3H8.8c-.5 0-.8.4-.8.8v18.4c0 .4-.3.8-.8.8H4M12 23H8.8c-.5 0-.8-.4-.8-.8' fill='none' stroke='%230f172a' stroke-width='4' stroke-linecap='round'/><path d='M4 3h3.2c.5 0 .8.4.8.8M12 3H8.8c-.5 0-.8.4-.8.8v18.4c0 .4-.3.8-.8.8H4M12 23H8.8c-.5 0-.8-.4-.8-.8' fill='none' stroke='white' stroke-width='1.8' stroke-linecap='round'/></svg>") 8 13, text;
+}
+
+@layer base {
+  html,
+  body {
+    cursor: var(--cursor-default);
+  }
+
+  a[href],
+  button:not(:disabled),
+  [role="button"],
+  [role="menuitem"],
+  [role="option"],
+  [role="tab"],
+  select:not(:disabled),
+  summary,
+  label[for],
+  input[type="checkbox"]:not(:disabled),
+  input[type="radio"]:not(:disabled) {
+    cursor: var(--cursor-pointer);
+  }
+
+  input:not([type="checkbox"]):not([type="radio"]):not([type="button"]):not([type="submit"]):not([type="range"]):not([type="color"]):not([type="file"]),
+  textarea,
+  [contenteditable="true"] {
+    cursor: var(--cursor-text);
+  }
+}
+
+/* Tailwind's own cursor-pointer / cursor-default use the app cursor too. */
+.cursor-pointer {
+  cursor: var(--cursor-pointer);
+}
+
+.cursor-default {
+  cursor: var(--cursor-default);
+}
+
+/* Same blue ramp as bantoo-landing/src/components/landing/Hero.tsx. */
+.hub-hero {
+  background: linear-gradient(135deg, #009dff 0%, #0077cc 60%, #005fa3 100%);
+}
