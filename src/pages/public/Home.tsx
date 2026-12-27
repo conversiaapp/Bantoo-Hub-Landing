@@ -1,9 +1,12 @@
 import { useState } from "react";
-import { ArrowRight, CalendarDays, Search, Trophy } from "lucide-react";
+import {
+  Award, ArrowRight, BookOpen, CalendarCheck, CalendarDays, ClipboardList, QrCode, Search, Ticket, Trophy, UserPlus,
+  type LucideIcon,
+} from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 
 import EventCard from "@/components/EventCard";
-import { useSettings } from "@/components/layout/PublicLayout";
+import { APP_DOWNLOADS, useSettings } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui";
 import { useApi } from "@/hooks/useApi";
 import { fmtDate, rupiah } from "@/lib/format";
@@ -45,6 +48,7 @@ export default function Home() {
               <Link to="/certificates">Verifikasi sertifikat</Link>
             </div>
           </div>
+          {!featured.loading && !featured.data?.data.length && <HeroOffer />}
           {!!featured.data?.data.length && (
             <div className="min-w-0 rounded-xl bg-white px-5 py-2 text-ink md:px-6">
               <h2 className="py-3 font-semibold">Event unggulan</h2>
@@ -64,11 +68,17 @@ export default function Home() {
       </section>
 
       <div className="mx-auto max-w-7xl space-y-12 px-4 py-10 md:px-6">
-        <nav aria-label="Kategori" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-semibold text-brand-hover xl:hidden">
-          <Link to="/events">Event</Link>
-          <Link to="/competitions">Kompetisi</Link>
-          <Link to="/courses">Kursus</Link>
-        </nav>
+        <section aria-label="Kategori" className="grid gap-3 sm:grid-cols-3">
+          {CATEGORIES.map((c) => (
+            <Link key={c.to} to={c.to} className="group flex items-start gap-4 rounded-xl border border-line bg-white p-5 transition hover:-translate-y-0.5 hover:border-brand hover:shadow-md dark:bg-surface">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-brand-light text-brand"><c.icon size={24} /></span>
+              <span className="min-w-0">
+                <span className="flex items-center gap-1 font-semibold text-ink">{c.title}<ArrowRight size={15} className="text-brand transition group-hover:translate-x-0.5" /></span>
+                <span className="mt-1 block text-sm text-body">{c.text}</span>
+              </span>
+            </Link>
+          ))}
+        </section>
         <section>
           <SectionTitle title="Event mendatang" to="/events" />
           {upcoming.loading ? (
@@ -80,7 +90,15 @@ export default function Home() {
           ) : upcoming.error ? (
             <p role="alert">Event gagal dimuat. <button className="text-brand-hover underline" onClick={upcoming.reload}>Coba lagi</button></p>
           ) : !upcoming.data?.data.length ? (
-            <p className="text-body">Belum ada event mendatang.</p>
+            <div className="flex flex-col items-center rounded-xl border border-dashed border-line bg-white px-6 py-10 text-center dark:bg-surface">
+              <span className="grid size-14 place-items-center rounded-2xl bg-brand-light text-brand"><CalendarDays size={28} /></span>
+              <p className="mt-4 font-semibold text-ink">Event baru segera hadir</p>
+              <p className="mt-1 max-w-md text-sm text-body">Sementara itu, lihat kompetisi dan kursus yang sedang dibuka, atau buat event Anda sendiri di Bantoo Hub.</p>
+              <div className="mt-5 flex flex-wrap justify-center gap-2">
+                <Link to="/courses"><Button variant="secondary">Lihat kursus</Button></Link>
+                <Link to="/daftar-bisnis"><Button>Buat event</Button></Link>
+              </div>
+            </div>
           ) : (
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {upcoming.data?.data.map((event) => <EventCard key={event.id} event={event} />)}
@@ -114,8 +132,102 @@ export default function Home() {
             </div>
           </section>
         )}
+        <section>
+          <h2 className="text-xl font-bold text-ink md:text-2xl">Cara ikut</h2>
+          <ol className="mt-5 grid gap-3 md:grid-cols-3">
+            {STEPS.map((step, i) => (
+              <li key={step.title} className="relative rounded-xl border border-line bg-white p-5 dark:bg-surface">
+                <span className="absolute right-4 top-4 text-3xl font-black text-brand/15">{i + 1}</span>
+                <step.icon size={24} className="text-brand" />
+                <p className="mt-3 font-semibold text-ink">{step.title}</p>
+                <p className="mt-1 text-sm text-body">{step.text}</p>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section className="overflow-hidden rounded-2xl bg-navy text-white">
+          <div className="grid gap-8 p-6 md:p-10 lg:grid-cols-[1fr_1.2fr] lg:items-center">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-white/60">Untuk penyelenggara</p>
+              <h2 className="mt-2 text-2xl font-bold leading-tight md:text-3xl">Kelola event, kompetisi, dan kelas dalam satu tempat</h2>
+              <p className="mt-3 text-white/75">Untuk komunitas, EO, sekolah, lembaga kursus, dan guru les privat. Daftar gratis, mulai dalam beberapa menit.</p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Link to="/daftar-bisnis"><Button>Daftarkan bisnis</Button></Link>
+              </div>
+            </div>
+            <ul className="grid gap-3 sm:grid-cols-2">
+              {FEATURES.map((f) => (
+                <li key={f.title} className="rounded-xl bg-white/10 p-4">
+                  <f.icon size={20} className="text-white" />
+                  <p className="mt-2 text-sm font-semibold">{f.title}</p>
+                  <p className="mt-0.5 text-xs text-white/70">{f.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+
+        <section className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-line bg-brand-light p-6 md:flex-row md:items-center md:p-8 dark:bg-surface">
+          <div>
+            <h2 className="text-lg font-bold text-ink md:text-xl">Bawa Bantoo Hub ke mana saja</h2>
+            <p className="mt-1 text-sm text-body">Aplikasi untuk penyelenggara dan pengajar: jadwal, absensi, kuis, dan check-in langsung dari HP atau PC.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            {APP_DOWNLOADS.map(({ href, label, icon: Icon }) => (
+              <a key={label} href={href} className="inline-flex items-center gap-2 rounded-full bg-brand px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-hover">
+                <Icon size={16} aria-hidden="true" /> {label}
+              </a>
+            ))}
+          </div>
+        </section>
       </div>
     </>
+  );
+}
+
+const CATEGORIES: { to: string; title: string; text: string; icon: LucideIcon }[] = [
+  { to: "/events", title: "Event", text: "Seminar, workshop, konser, dan meetup. Beli tiket online, masuk dengan QR.", icon: Ticket },
+  { to: "/competitions", title: "Kompetisi", text: "Lomba dan turnamen: daftar tim, bayar, dan pantau statusnya.", icon: Trophy },
+  { to: "/courses", title: "Kursus", text: "Kelas dan les privat dengan jadwal, materi, kuis, dan sertifikat.", icon: BookOpen },
+];
+
+const STEPS: { title: string; text: string; icon: LucideIcon }[] = [
+  { title: "Pilih", text: "Temukan event, kompetisi, atau kursus yang cocok.", icon: Search },
+  { title: "Daftar & bayar", text: "Isi data, bayar online, dan langsung dapat konfirmasi.", icon: UserPlus },
+  { title: "Ikuti", text: "Tunjukkan QR saat datang, atau mulai belajar dari akun Anda.", icon: QrCode },
+];
+
+const FEATURES: { title: string; text: string; icon: LucideIcon }[] = [
+  { title: "Tiket & check-in QR", text: "Jual tiket, kode voucher, scan di pintu masuk.", icon: Ticket },
+  { title: "Pendaftaran kompetisi", text: "Formulir, harga early bird, dan rekap peserta.", icon: Trophy },
+  { title: "Jadwal & absensi kelas", text: "Pertemuan rutin, pindah jadwal per murid.", icon: CalendarCheck },
+  { title: "Kuis & sertifikat", text: "Bank soal, latihan, dan sertifikat digital.", icon: Award },
+];
+
+/** Hero card shown while there are no featured events yet. */
+function HeroOffer() {
+  return (
+    <div className="min-w-0 rounded-xl bg-white p-5 text-ink md:p-6">
+      <h2 className="font-semibold">Di Bantoo Hub</h2>
+      <ul className="mt-3 divide-y divide-line">
+        {CATEGORIES.map((c) => (
+          <li key={c.to}>
+            <Link to={c.to} className="group flex items-center gap-3 py-3.5">
+              <span className="grid size-10 shrink-0 place-items-center rounded-lg bg-brand-light text-brand"><c.icon size={20} /></span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold group-hover:text-brand-hover">{c.title}</span>
+                <span className="block truncate text-sm text-body">{c.text}</span>
+              </span>
+              <ArrowRight size={18} className="shrink-0 text-brand-hover" />
+            </Link>
+          </li>
+        ))}
+      </ul>
+      <Link to="/daftar-bisnis" className="mt-2 flex items-center gap-2 rounded-lg bg-app px-3 py-2.5 text-sm font-medium text-body hover:text-brand-hover">
+        <ClipboardList size={16} className="text-brand" /> Penyelenggara? Daftarkan bisnis Anda
+      </Link>
+    </div>
   );
 }
 

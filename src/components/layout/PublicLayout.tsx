@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Monitor, Smartphone, X } from "lucide-react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { Button } from "@/components/ui";
@@ -7,6 +7,13 @@ import { useAuth } from "@/context/AuthContext";
 import { useApi } from "@/hooks/useApi";
 import type { Settings } from "@/lib/types";
 import UserMenu from "./UserMenu";
+
+/** Bantoo Hub apps, from the "hub" release of the public GitHub repo conversiaapp/Bantoo-Desktop. */
+const APP_RELEASES = "https://github.com/conversiaapp/Bantoo-Desktop/releases/download/hub";
+export const APP_DOWNLOADS = [
+  { href: `${APP_RELEASES}/Bantoo-Hub.apk`, label: "Android", icon: Smartphone },
+  { href: `${APP_RELEASES}/Bantoo-Hub-Setup.exe`, label: "Windows", icon: Monitor },
+];
 
 const NAV = [
   { to: "/events", label: "Event" },
@@ -104,6 +111,15 @@ export default function PublicLayout() {
           <div>
             <img src="/bantoo-text-white.png" alt="Bantoo" className="h-7 w-auto" />
             <p className="mt-3 text-sm">{settings.hero_subtitle}</p>
+            <p className="mt-5 text-xs font-semibold uppercase tracking-wider text-white/50">Download aplikasi</p>
+            <div className="mt-2 flex flex-wrap gap-2">
+              {APP_DOWNLOADS.map(({ href, label, icon: Icon }) => (
+                <a key={label} href={href} className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/20">
+                  <Icon size={15} aria-hidden="true" />
+                  {label}
+                </a>
+              ))}
+            </div>
           </div>
           <div className="text-sm">
             <p className="mb-2 font-semibold text-white">Jelajahi</p>
