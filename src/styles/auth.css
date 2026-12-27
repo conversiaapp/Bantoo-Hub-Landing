@@ -14,7 +14,7 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: #009dff;
+  background: #a32cc4;
   position: relative;
   font-family: "Poppins", system-ui, sans-serif;
   color-scheme: light;
@@ -76,7 +76,7 @@
 
 .auth-register-btn:hover {
   background: white;
-  color: #009dff;
+  color: #a32cc4;
 }
 
 /* ── Main content wrapper ── */
@@ -181,9 +181,9 @@
 
 .field input:focus {
   outline: none;
-  border-color: #009dff;
+  border-color: #a32cc4;
   background: #ffffff;
-  box-shadow: 0 0 0 3.5px rgba(0, 157, 255, 0.14);
+  box-shadow: 0 0 0 3.5px rgba(163, 44, 196, 0.14);
 }
 
 .field input::placeholder {
@@ -211,7 +211,7 @@
 .forgot-link {
   font-size: 0.75rem;
   font-weight: 500;
-  color: #009dff;
+  color: #a32cc4;
   text-decoration: none;
 }
 
@@ -264,7 +264,7 @@
 .check-row input[type="checkbox"] {
   width: 1rem;
   height: 1rem;
-  accent-color: #009dff;
+  accent-color: #a32cc4;
   cursor: pointer;
 }
 
@@ -279,7 +279,7 @@
 .btn-login {
   width: 100%;
   padding: 0.8125rem;
-  background: #009dff;
+  background: #a32cc4;
   color: white;
   border: none;
   border-radius: 0.75rem;
@@ -288,14 +288,14 @@
   font-family: "Poppins", system-ui, sans-serif;
   cursor: pointer;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(0, 157, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(163, 44, 196, 0.4);
   letter-spacing: 0.01em;
 }
 
 .btn-login:hover:not(:disabled) {
   background: #0088dd;
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 157, 255, 0.5);
+  box-shadow: 0 6px 20px rgba(163, 44, 196, 0.5);
 }
 
 .btn-login:active:not(:disabled) {
@@ -317,7 +317,7 @@
 }
 
 .register-prompt a {
-  color: #009dff;
+  color: #a32cc4;
   font-weight: 600;
   text-decoration: none;
 }
@@ -349,7 +349,7 @@
 
 /* Blue header stripe */
 .reg-header {
-  background: linear-gradient(135deg, #009dff 0%, #0066cc 100%);
+  background: linear-gradient(135deg, #a32cc4 0%, #6b1a85 100%);
   padding: 1.75rem 2rem;
   text-align: center;
 }
@@ -413,9 +413,9 @@
 }
 
 .reg-step.active .reg-step-num {
-  background: #009dff;
+  background: #a32cc4;
   color: white;
-  box-shadow: 0 0 0 4px rgba(0, 157, 255, 0.18);
+  box-shadow: 0 0 0 4px rgba(163, 44, 196, 0.18);
 }
 
 .reg-step-label {
@@ -427,7 +427,7 @@
 }
 
 .reg-step.active .reg-step-label {
-  color: #009dff;
+  color: #a32cc4;
 }
 
 /* Body */
@@ -459,7 +459,7 @@
 .reg-section-title svg {
   width: 1rem;
   height: 1rem;
-  color: #009dff;
+  color: #a32cc4;
 }
 
 /* Grids */
@@ -508,8 +508,8 @@
 
 .fld .form-control:focus {
   outline: none;
-  border-color: #009dff;
-  box-shadow: 0 0 0 3px rgba(0, 157, 255, 0.13);
+  border-color: #a32cc4;
+  box-shadow: 0 0 0 3px rgba(163, 44, 196, 0.13);
 }
 
 .fld .form-control::placeholder {
@@ -532,7 +532,7 @@
 .btn-register {
   width: 100%;
   padding: 0.875rem;
-  background: linear-gradient(135deg, #009dff 0%, #0066cc 100%);
+  background: linear-gradient(135deg, #a32cc4 0%, #6b1a85 100%);
   color: white;
   border: none;
   border-radius: 0.75rem;
@@ -541,7 +541,7 @@
   font-family: "Poppins", system-ui, sans-serif;
   cursor: pointer;
   transition: all 0.25s ease;
-  box-shadow: 0 4px 14px rgba(0, 157, 255, 0.4);
+  box-shadow: 0 4px 14px rgba(163, 44, 196, 0.4);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -552,7 +552,7 @@
 .btn-register:hover:not(:disabled) {
   background: linear-gradient(135deg, #008ee8 0%, #0055bb 100%);
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(0, 157, 255, 0.5);
+  box-shadow: 0 6px 20px rgba(163, 44, 196, 0.5);
 }
 
 .btn-register:active:not(:disabled) {
@@ -574,7 +574,7 @@
 }
 
 .login-prompt a {
-  color: #009dff;
+  color: #a32cc4;
   font-weight: 600;
   text-decoration: none;
 }

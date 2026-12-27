@@ -21,8 +21,8 @@
      laundry/src/app/globals.css   (:root token block, components)
      Landing/src/app/globals.css   (@theme brand + navy scale)
 
-   Brand blue #009dff and deep blue #2952d7 are the same values the
-   backend auth screens use (see backend/THEME_COLORS_DOCUMENTATION.md).
+   Bantoo Hub brand: purple #a32cc4 (deep #6b1a85), set apart from the
+   Bantoo POS blue (#009dff) so the two apps are easy to tell apart.
    ============================================================ */
 
 /* The 194 `dark:` utilities left over from the old dark UI would otherwise
@@ -32,19 +32,19 @@
 @custom-variant dark (&:where([data-mode="dark"], [data-mode="dark"] *));
 
 @theme {
-  --color-brand: #009dff;
-  --color-brand-hover: #007acc;
-  --color-brand-deep: #2952d7;
-  --color-brand-light: #e6f5ff;
+  --color-brand: #a32cc4;
+  --color-brand-hover: #8a22a8;
+  --color-brand-deep: #6b1a85;
+  --color-brand-light: #f8ecfb;
 }
 
 /* Override Tailwind's @property(inherits:false) so [data-theme] and
    [data-mode="dark"] on <html> cascade down to all child elements. */
-@property --color-brand       { syntax: "<color>"; inherits: true; initial-value: #009dff; }
-@property --color-brand-hover { syntax: "<color>"; inherits: true; initial-value: #007acc; }
-@property --color-brand-deep  { syntax: "<color>"; inherits: true; initial-value: #2952d7; }
-@property --color-brand-light { syntax: "<color>"; inherits: true; initial-value: #e6f5ff; }
-@property --color-app         { syntax: "<color>"; inherits: true; initial-value: #f0f4fa; }
+@property --color-brand       { syntax: "<color>"; inherits: true; initial-value: #a32cc4; }
+@property --color-brand-hover { syntax: "<color>"; inherits: true; initial-value: #8a22a8; }
+@property --color-brand-deep  { syntax: "<color>"; inherits: true; initial-value: #6b1a85; }
+@property --color-brand-light { syntax: "<color>"; inherits: true; initial-value: #f8ecfb; }
+@property --color-app         { syntax: "<color>"; inherits: true; initial-value: #f6f2f9; }
 @property --color-surface     { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
 @property --color-surface-2   { syntax: "<color>"; inherits: true; initial-value: #f8fafc; }
 @property --color-surface-3   { syntax: "<color>"; inherits: true; initial-value: #f1f5f9; }
@@ -56,7 +56,7 @@
 
 @theme {
   /* Surfaces */
-  --color-app: #f0f4fa;
+  --color-app: #f6f2f9;
   --color-surface: #ffffff;
   --color-surface-2: #f8fafc;
   --color-surface-3: #f1f5f9;
@@ -90,8 +90,8 @@
 :root {
   color-scheme: light;
 
-  --gradient-brand: linear-gradient(135deg, #009dff, #2952d7);
-  --gradient-sky: linear-gradient(135deg, #009dff, #00c2ff);
+  --gradient-brand: linear-gradient(135deg, #a32cc4, #6b1a85);
+  --gradient-sky: linear-gradient(135deg, #a32cc4, #d04de0);
   --gradient-warm: linear-gradient(135deg, #f59e0b, #ef4444);
 
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06);
@@ -147,7 +147,7 @@
    Surfaces are neutral greys (no blue tint). Text is white / near
    white so unselected items stay readable. The accent (buttons,
    active menu, links) keeps the theme picked in Settings → Sistem
-   (default Bantoo blue): only --color-brand-light is re-derived,
+   (default Bantoo Hub purple): only --color-brand-light is re-derived,
    as a dark tint of the brand, because the light pastel would
    glare on a dark page. */
 html[data-mode="dark"] {
@@ -275,7 +275,7 @@ body {
 }
 
 ::selection {
-  background: rgba(0, 157, 255, 0.18);
+  background: rgba(163, 44, 196, 0.18);
   color: var(--color-ink);
 }
 
@@ -529,7 +529,7 @@ input[type="number"] {
 
 .form-control:focus {
   border-color: var(--color-brand);
-  box-shadow: 0 0 0 3px rgba(0, 157, 255, 0.1);
+  box-shadow: 0 0 0 3px rgba(163, 44, 196, 0.1);
   background: #fff;
 }
 
@@ -768,5 +768,5 @@ html[data-mode="dark"] {
 
 /* Same blue ramp as bantoo-landing/src/components/landing/Hero.tsx. */
 .hub-hero {
-  background: linear-gradient(135deg, #009dff 0%, #0077cc 60%, #005fa3 100%);
+  background: linear-gradient(135deg, #a32cc4 0%, #0077cc 60%, #005fa3 100%);
 }
