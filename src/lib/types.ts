@@ -335,6 +335,9 @@ export interface QuizSummary {
   question_count: number | null;
   max_attempts: number | null;
   feedback_mode: "immediate" | "end" | "none";
+  /** The user teaches this course: practice attempts, drafts included. */
+  practice?: boolean;
+  status?: string;
   questions_count?: number;
   attempts?: { id: number; attempt_number: number; status: string; score_percent: number | null; passed: boolean | null }[];
 }
@@ -378,6 +381,11 @@ export interface Enrollment {
   payments?: Payment[];
 }
 
+export interface QuestionAsset {
+  url: string;
+  caption: string | null;
+}
+
 export interface AttemptQuestion {
   attempt_question_id: number;
   type: "single" | "multiple" | "matching" | "short" | "flashcard" | "boolean" | "ordering";
@@ -386,6 +394,7 @@ export interface AttemptQuestion {
   context: string | null;
   asset_url: string | null;
   asset_caption: string | null;
+  assets?: QuestionAsset[];
   points: number;
   presentation: { options?: { id: string; text: string }[]; left?: { id: string; text: string }[]; right?: { id: string; text: string }[] };
   answer: QuizAnswer | null;
@@ -402,6 +411,7 @@ export interface QuizAttempt {
   id: number;
   quiz_id: number;
   attempt_number: number;
+  is_practice?: boolean;
   status: "in_progress" | "submitted" | "timed_out";
   started_at: string;
   submitted_at: string | null;

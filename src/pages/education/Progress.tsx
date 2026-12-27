@@ -1,4 +1,4 @@
-import { BookOpen, CalendarCheck, ClipboardList, History, MapPin, PlayCircle, Trophy } from "lucide-react";
+import { BookOpen, CalendarCheck, ClipboardList, GraduationCap, History, MapPin, PlayCircle, Trophy } from "lucide-react";
 import { Link } from "react-router-dom";
 
 import { Badge, Button, Card, EmptyState, PageHeader, Spinner } from "@/components/ui";
@@ -18,16 +18,19 @@ const ATTENDANCE: Record<string, { label: string; tone: "success" | "warn" | "in
 /** /account/quizzes — every quiz of the learner's active courses, with best score and pass status. */
 export function MyQuizzes() {
   const { data, loading } = useApi<{ data: MyQuiz[] }>("/me/education/quizzes");
-  const quizzes = data?.data ?? [];
+  const all = data?.data ?? [];
+  const quizzes = all.filter((q) => !q.practice);
+  const teaching = all.filter((q) => q.practice);
   const finishedOf = (q: MyQuiz) => (q.attempts ?? []).filter((a) => a.status !== "in_progress");
   const passedCount = quizzes.filter((q) => (q.attempts ?? []).some((a) => a.passed)).length;
 
   return (
     <div className="space-y-5">
       <PageHeader title="Kuis & ujian" subtitle="Kerjakan kuis dari kursus Anda, lihat nilai, dan pelajari pembahasannya." />
-      {loading && !data ? <Spinner /> : quizzes.length === 0 ? (
+      {teaching.length > 0 && <TeachingQuizzes quizzes={teaching} />}
+      {loading && !data ? <Spinner /> : quizzes.length === 0 ? (teaching.length > 0 ? null : (
         <Card><EmptyState icon={<ClipboardList size={22} />} title="Belum ada kuis" description="Kuis muncul setelah pendaftaran kursus Anda aktif dan pengajar menerbitkan kuis." action={<Link to="/account/courses"><Button variant="subtle">Kursus saya</Button></Link>} /></Card>
-      ) : (
+      )) : (
         <>
           <div className="grid gap-3 sm:grid-cols-3">
             <Card><p className="text-xs text-faint">Kuis tersedia</p><p className="mt-1 text-2xl font-bold text-ink">{quizzes.length}</p></Card>
@@ -68,6 +71,41 @@ export function MyQuizzes() {
         </>
       )}
     </div>
+  );
+}
+
+/** Quizzes of the courses the user teaches: practise your own questions, drafts included. */
+function TeachingQuizzes({ quizzes }: { quizzes: MyQuiz[] }) {
+  return (
+    <Card>
+      <div className="flex items-start gap-3">
+        <span className="rounded-lg bg-brand/10 p-2 text-brand"><GraduationCap size={18} /></span>
+        <div className="min-w-0">
+          <p className="font-semibold text-ink">Latihan sebagai pengajar</p>
+          <p className="text-sm text-body">Kerjakan soal buatan Anda sendiri. Hasilnya hanya untuk Anda dan tidak masuk ke nilai murid.</p>
+        </div>
+      </div>
+      <ul className="mt-4 divide-y divide-line">
+        {quizzes.map((quiz) => {
+          const finished = (quiz.attempts ?? []).filter((a) => a.status !== "in_progress");
+          const last = finished[0];
+          return (
+            <li key={quiz.id} className="flex flex-wrap items-center justify-between gap-3 py-3">
+              <div className="min-w-0">
+                <p className="text-xs font-semibold uppercase tracking-wide text-brand">{quiz.course.title}</p>
+                <p className="font-medium text-ink">{quiz.title} {quiz.status === "draft" && <Badge tone="warn">Draf</Badge>}</p>
+                <p className="text-xs text-body">{quiz.questions_count ?? 0} soal · {finished.length} kali latihan{last?.score_percent != null ? ` · terakhir ${Number(last.score_percent)}%` : ""}</p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Link to={`/quiz/${quiz.id}`}><Button size="sm" icon={<PlayCircle size={14} />}>Latihan</Button></Link>
+                <Link to={`/quiz/${quiz.id}/study`}><Button size="sm" variant="secondary" icon={<BookOpen size={14} />}>Bank soal</Button></Link>
+                {finished.length > 0 && <Link to={`/quiz/${quiz.id}/history`}><Button size="sm" variant="ghost" icon={<History size={14} />}>Riwayat</Button></Link>}
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+    </Card>
   );
 }
 

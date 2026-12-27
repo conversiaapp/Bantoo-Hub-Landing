@@ -7,7 +7,7 @@ import { useApi, useDebounced } from "@/hooks/useApi";
 import api, { apiError } from "@/lib/api";
 import { countdown, fmtDate } from "@/lib/format";
 import { notify } from "@/lib/toast";
-import type { AttemptQuestion, QuizAnswer, QuizAttempt } from "@/lib/types";
+import type { AttemptQuestion, QuestionAsset, QuizAnswer, QuizAttempt } from "@/lib/types";
 
 const labels: Record<string, string> = {
   single: "Pilihan ganda", multiple: "Pilih beberapa", matching: "Menjodohkan", boolean: "Benar atau salah",
@@ -26,6 +26,30 @@ function RichText({ text, className = "" }: { text: string; className?: string }
           {block.split(/(\*\*[^*]+\*\*)/g).map((part, j) => (part.startsWith("**") && part.endsWith("**") ? <strong key={j} className="text-ink">{part.slice(2, -2)}</strong> : part))}
         </p>
       ))}
+    </div>
+  );
+}
+
+/** Every picture of a question (an imported bank can have several), or the single asset. */
+function Pictures({ item, small }: { item: { asset_url: string | null; asset_caption: string | null; assets?: QuestionAsset[] }; small?: boolean }) {
+  const list = item.assets?.length ? item.assets : item.asset_url ? [{ url: item.asset_url, caption: item.asset_caption }] : [];
+  if (!list.length) return null;
+  return (
+    <div className={`mt-4 grid gap-3 ${list.length > 1 ? "sm:grid-cols-2" : ""}`}>
+      {list.map((a) => (
+        <figure key={a.url}>
+          <a href={a.url} target="_blank" rel="noreferrer"><img src={a.url} alt={a.caption ?? ""} className={`${small ? "max-h-72" : "max-h-96"} rounded-lg border border-line object-contain`} /></a>
+          {a.caption && <figcaption className="mt-1 text-xs text-faint">{a.caption}</figcaption>}
+        </figure>
+      ))}
+    </div>
+  );
+}
+
+function PracticeNote({ draft }: { draft: boolean }) {
+  return (
+    <div className="mb-4 rounded-lg border border-brand/20 bg-brand/5 p-3 text-sm text-body">
+      <span className="font-semibold text-brand">Mode latihan pengajar.</span> Anda mengerjakan soal buatan sendiri; hasilnya hanya untuk Anda dan tidak masuk ke nilai murid.{draft ? " Kuis ini masih draf, murid belum bisa melihatnya." : ""}
     </div>
   );
 }
@@ -51,7 +75,7 @@ function QuizShell({ children }: { quizId?: string; children: ReactNode }) {
 export function QuizRunner() {
   const { quizId = "" } = useParams();
   const navigate = useNavigate();
-  const topics = useApi<{ data: string[]; study: boolean; quiz: { title: string; instructions: string | null; time_limit_minutes: number | null; max_attempts: number | null } }>(`/me/education/quizzes/${quizId}/topics`);
+  const topics = useApi<{ data: string[]; study: boolean; practice?: boolean; quiz: { title: string; instructions: string | null; time_limit_minutes: number | null; max_attempts: number | null; status?: string } }>(`/me/education/quizzes/${quizId}/topics`);
   const [selectedTopics, setSelectedTopics] = useState<string[]>([]);
   const [attempt, setAttempt] = useState<QuizAttempt | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
@@ -143,6 +167,7 @@ export function QuizRunner() {
     return (
       <QuizShell quizId={quizId}>
         <Card>
+          {topics.data?.practice && <PracticeNote draft={details?.status === "draft"} />}
           <h1 className="text-2xl font-bold text-ink">{details?.title ?? "Mulai kuis"}</h1>
           {details?.instructions && <p className="mt-3 whitespace-pre-line text-sm text-ink">{details.instructions}</p>}
           <p className="mt-2 text-sm font-medium text-body">{details?.time_limit_minutes ? details.time_limit_minutes + " menit" : "Tanpa batas waktu"} · {details?.max_attempts ? "Maksimal " + details.max_attempts + " percobaan" : "Percobaan tak terbatas"}</p>
@@ -198,7 +223,7 @@ export function QuizRunner() {
     <QuizShell quizId={quizId}>
       <Card>
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <p className="text-sm font-semibold text-brand">Soal {index + 1} dari {attempt.questions.length} · {answeredCount} terjawab</p>
+          <div className="flex flex-wrap items-center gap-2">{attempt.is_practice && <Badge tone="brand">Latihan pengajar</Badge>}<p className="text-sm font-semibold text-brand">Soal {index + 1} dari {attempt.questions.length} · {answeredCount} terjawab</p></div>
           <div className="flex items-center gap-2">
             {question.topic && <Badge>{question.topic}</Badge>}
             {remaining !== null && <span className={`flex items-center gap-1 rounded-lg px-2.5 py-1 font-mono text-sm font-bold ${remaining < 60 ? "bg-danger/10 text-danger" : "bg-warn/10 text-warn"}`}><Clock size={14} /> {countdown(remaining * 1000)}</span>}
@@ -207,12 +232,7 @@ export function QuizRunner() {
         <div className="mt-2 h-1.5 rounded-full bg-app"><div className="h-1.5 rounded-full bg-brand" style={{ width: `${((index + 1) / attempt.questions.length) * 100}%` }} /></div>
 
         {question.context && <div className="mt-5 rounded-lg bg-app p-4 text-sm text-body"><RichText text={question.context} /></div>}
-        {question.asset_url && (
-          <figure className="mt-4">
-            <img src={question.asset_url} alt={question.asset_caption ?? ""} className="max-h-96 rounded-lg border border-line object-contain" />
-            {question.asset_caption && <figcaption className="mt-1 text-xs text-faint">{question.asset_caption}</figcaption>}
-          </figure>
-        )}
+        <Pictures item={question} />
         <h1 className="mt-5 text-lg font-semibold text-ink">{question.prompt}</h1>
         {question.type === "multiple" && <p className="mt-1 text-xs text-faint">Pilih semua jawaban yang benar.</p>}
 
@@ -400,7 +420,7 @@ export function QuizHistory() {
 
 type StudyQuestion = {
   id: number; type: string; topic: string | null; prompt: string; context: string | null; explanation: string | null;
-  asset_url: string | null; asset_caption: string | null;
+  asset_url: string | null; asset_caption: string | null; assets?: QuestionAsset[];
   options: { id: number; text: string; is_correct: boolean }[];
   matching_pairs: { left_text: string; right_text: string }[];
 };
@@ -439,7 +459,7 @@ export function QuizStudy() {
                 <Badge>{labels[item.type]}</Badge>
               </div>
               {item.context && <div className="mt-2 rounded-lg bg-app p-3 text-sm text-body"><RichText text={item.context} /></div>}
-              {item.asset_url && <img src={item.asset_url} alt={item.asset_caption ?? ""} className="mt-2 max-h-72 rounded-lg border border-line" />}
+              <Pictures item={item} small />
               <p className="mt-2 font-medium text-ink">{item.prompt}</p>
               <ul className="mt-2 space-y-1.5">
                 {(!written(item.type) && item.type !== "ordering" || revealed[item.id]) && item.options.map((o) => (
